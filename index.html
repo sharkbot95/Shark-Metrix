@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Centre Intelligence — BPO Attrition Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+:root {
+  --white: #ffffff;
+  --black: #000000;
+  --gray-50: #f9f9f9;
+  --gray-100: #f2f2f2;
+  --gray-200: #e8e8e8;
+  --gray-300: #d1d1d1;
+  --gray-400: #a1a1a6;
+  --gray-500: #6e6e73;
+  --gray-600: #3d3d3f;
+  --gray-700: #2d2d2f;
+  --gray-800: #1d1d1f;
+  --gray-900: #111111;
+  --blue: #0071e3;
+  --blue-light: #2997ff;
+  --blue-dark: #0051a2;
+  --red: #ff3b30;
+  --orange: #ff9500;
+  --green: #30d158;
+  --teal: #32ade6;
+  --purple: #bf5af2;
+  --indigo: #5e5ce6;
+  --yellow: #ffd60a;
+  --glass: rgba(255,255,255,0.72);
+  --glass-dark: rgba(29,29,31,0.72);
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 24px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 40px rgba(0,0,0,0.12);
+  --shadow-xl: 0 20px 60px rgba(0,0,0,0.16);
+  --font: -apple-system, 'SF Pro Display', 'Inter', BlinkMacSystemFont, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background: var(--gray-50);
+  color: var(--gray-800);
+  overflow-x: hidden;
+}
+
+/* ─── NAVBAR ─── */
+.navbar {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(249,249,249,0.85);
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  border-bottom: 0.5px solid var(--gray-200);
+  height: 52px;
+  display: flex; align-items: center;
+}
+.navbar-inner {
+  max-width: 1100px; margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center; gap: 0; width: 100%;
+}
+.nav-logo {
+  font-size: 17px; font-weight: 600; color: var(--gray-800); letter-spacing: -0.3px;
+  margin-right: auto; display: flex; align-items: center; gap: 8px;
+}
+.nav-logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
+.nav-links { display: flex; gap: 0; }
+.nav-link {
+  font-size: 13px; color: var(--gray-500); padding: 0 14px; height: 52px;
+  display: flex; align-items: center; cursor: pointer; transition: color 0.15s;
+  text-decoration: none; border-bottom: 2px solid transparent;
+}
+.nav-link:hover { color: var(--gray-800); }
+.nav-link.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+/* ─── HERO ─── */
+.hero {
+  background: var(--gray-900);
+  padding: 80px 24px 72px;
+  text-align: center;
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(0,113,227,0.25) 0%, transparent 70%),
+              radial-gradient(ellipse 60% 40% at 80% 100%, rgba(48,209,88,0.1) 0%, transparent 60%),
+              radial-gradient(ellipse 40% 50% at 10% 80%, rgba(94,92,230,0.12) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hero-eyebrow {
+  font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--blue-light); margin-bottom: 16px;
+  animation: fadeUp 0.6s ease both;
+}
+.hero-title {
+  font-size: clamp(36px, 6vw, 64px); font-weight: 700; line-height: 1.05;
+  letter-spacing: -0.03em; color: var(--white);
+  margin-bottom: 16px;
+  animation: fadeUp 0.6s 0.1s ease both;
+}
+.hero-title span { background: linear-gradient(90deg, #2997ff, #30d158); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.hero-sub {
+  font-size: 18px; font-weight: 300; color: rgba(255,255,255,0.6); max-width: 560px; margin: 0 auto 40px;
+  line-height: 1.6; letter-spacing: -0.01em;
+  animation: fadeUp 0.6s 0.2s ease both;
+}
+.hero-pills {
+  display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;
+  animation: fadeUp 0.6s 0.3s ease both;
+}
+.hero-pill {
+  background: rgba(255,255,255,0.1); backdrop-filter: blur(10px);
+  border: 0.5px solid rgba(255,255,255,0.15);
+  border-radius: 100px; padding: 6px 16px;
+  font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.8);
+  letter-spacing: 0.01em;
+}
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ─── LIVE STATUS BAR ─── */
+.status-bar {
+  background: var(--white); border-bottom: 0.5px solid var(--gray-200);
+  padding: 0 24px;
+}
+.status-bar-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; align-items: stretch; gap: 0;
+  overflow-x: auto;
+}
+.status-item {
+  flex: 1; min-width: 120px; padding: 18px 20px;
+  border-right: 0.5px solid var(--gray-100);
+  transition: background 0.15s;
+}
+.status-item:last-child { border-right: none; }
+.status-item:hover { background: var(--gray-50); }
+.status-label { font-size: 11px; color: var(--gray-400); font-weight: 500; letter-spacing: 0.03em; text-transform: uppercase; margin-bottom: 4px; }
+.status-value { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: var(--gray-800); }
+.status-value.red { color: var(--red); }
+.status-value.orange { color: var(--orange); }
+.status-value.green { color: var(--green); }
+.status-badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 100px; margin-top: 4px; }
+.badge-danger { background: rgba(255,59,48,0.1); color: var(--red); }
+.badge-warn { background: rgba(255,149,0,0.12); color: var(--orange); }
+.badge-ok { background: rgba(48,209,88,0.12); color: var(--green); }
+
+/* ─── MAIN CONTENT ─── */
+.main { max-width: 1100px; margin: 0 auto; padding: 48px 24px 80px; }
+
+/* ─── SECTION HEADER ─── */
+.section-header { margin-bottom: 28px; }
+.section-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--blue); margin-bottom: 6px; }
+.section-title-lg { font-size: 32px; font-weight: 700; letter-spacing: -0.02em; color: var(--gray-900); line-height: 1.1; }
+.section-sub { font-size: 15px; color: var(--gray-500); margin-top: 8px; font-weight: 400; }
+
+/* ─── ATTRITION CONTROL ─── */
+.attr-control {
+  background: var(--white); border-radius: var(--radius-xl);
+  border: 0.5px solid var(--gray-200);
+  box-shadow: var(--shadow-md);
+  overflow: hidden; margin-bottom: 20px;
+}
+.attr-top {
+  padding: 28px 32px;
+  background: linear-gradient(135deg, var(--gray-900) 0%, #1a1a2e 100%);
+  display: flex; align-items: center; gap: 32px; flex-wrap: wrap;
+}
+.attr-label-block { flex: 1; min-width: 200px; }
+.attr-label-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-bottom: 4px; }
+.attr-label-main { font-size: 18px; font-weight: 600; color: var(--white); letter-spacing: -0.01em; }
+.attr-input-group { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.attr-num-box {
+  display: flex; align-items: center; gap: 4px;
+  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 12px; padding: 10px 16px;
+}
+.attr-num-input {
+  background: transparent; border: none; outline: none;
+  font-size: 32px; font-weight: 700; color: var(--white);
+  width: 90px; text-align: center; letter-spacing: -0.02em;
+  font-family: var(--font);
+}
+.attr-num-input::-webkit-inner-spin-button,
+.attr-num-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+.attr-pct { font-size: 24px; font-weight: 600; color: rgba(255,255,255,0.5); }
+.attr-select-wrap { position: relative; }
+.attr-sel {
+  appearance: none; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 10px; padding: 10px 36px 10px 14px; font-size: 13px; color: var(--white);
+  font-family: var(--font); cursor: pointer; outline: none;
+}
+.attr-sel option { background: var(--gray-800); color: var(--white); }
+.attr-bottom { padding: 20px 32px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: var(--gray-50); border-top: 0.5px solid var(--gray-100); }
+.attr-quick-label { font-size: 12px; color: var(--gray-400); font-weight: 500; margin-right: 4px; }
+.qbtn {
+  background: var(--white); border: 0.5px solid var(--gray-200);
+  border-radius: 100px; padding: 5px 13px; font-size: 12px; font-weight: 500;
+  color: var(--gray-600); cursor: pointer; transition: all 0.12s;
+  font-family: var(--font);
+}
+.qbtn:hover { background: var(--gray-100); color: var(--gray-900); }
+.qbtn.active { background: var(--red); border-color: var(--red); color: var(--white); }
+
+/* ─── RISK BANNER ─── */
+.risk-banner {
+  border-radius: var(--radius-md); padding: 14px 20px;
+  display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+  font-size: 14px; font-weight: 500;
+}
+.risk-banner.healthy { background: rgba(48,209,88,0.08); border: 0.5px solid rgba(48,209,88,0.3); color: #1a7a36; }
+.risk-banner.moderate { background: rgba(255,149,0,0.08); border: 0.5px solid rgba(255,149,0,0.3); color: #b36200; }
+.risk-banner.high { background: rgba(255,59,48,0.08); border: 0.5px solid rgba(255,59,48,0.3); color: #c0392b; }
+.risk-banner.critical { background: rgba(255,59,48,0.12); border: 1px solid rgba(255,59,48,0.4); color: #b91c1c; }
+.risk-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.risk-dot.healthy { background: var(--green); box-shadow: 0 0 0 3px rgba(48,209,88,0.2); }
+.risk-dot.moderate { background: var(--orange); box-shadow: 0 0 0 3px rgba(255,149,0,0.2); }
+.risk-dot.high { background: var(--red); box-shadow: 0 0 0 3px rgba(255,59,48,0.2); }
+.risk-dot.critical { background: var(--red); box-shadow: 0 0 0 3px rgba(255,59,48,0.3); animation: pulse 1.4s infinite; }
+@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.4; } }
+.risk-chip {
+  margin-left: auto; font-size: 11px; font-weight: 700; padding: 3px 10px;
+  border-radius: 100px; letter-spacing: 0.05em;
+}
+.risk-chip.healthy { background: rgba(48,209,88,0.15); color: #1a7a36; }
+.risk-chip.moderate { background: rgba(255,149,0,0.15); color: #b36200; }
+.risk-chip.high { background: rgba(255,59,48,0.12); color: #c0392b; }
+.risk-chip.critical { background: var(--red); color: var(--white); }
+
+/* ─── DERIVED STATS ─── */
+.derived-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 20px; }
+.derived-card {
+  background: var(--white); border: 0.5px solid var(--gray-200);
+  border-radius: var(--radius-md); padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+}
+.derived-label { font-size: 11px; color: var(--gray-400); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 6px; }
+.derived-val { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; }
+.derived-val.red { color: var(--red); }
+.derived-val.neutral { color: var(--gray-500); }
+
+/* ─── TABS ─── */
+.tab-row {
+  display: flex; background: var(--gray-900); border-radius: 16px;
+  padding: 6px; gap: 0; margin-bottom: 28px;
+  position: relative;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+}
+/* animated pill */
+.tab-pill {
+  position: absolute; top: 6px; height: calc(100% - 12px);
+  background: var(--blue);
+  border-radius: 11px;
+  box-shadow: 0 2px 16px rgba(0,113,227,0.5), 0 0 0 1px rgba(0,113,227,0.3);
+  transition: left 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.3s ease;
+  pointer-events: none; z-index: 0;
+}
+.tab-btn {
+  flex: 1; padding: 11px 14px; font-size: 13px; font-weight: 500;
+  border-radius: 11px; border: none; background: transparent;
+  color: rgba(255,255,255,0.45); cursor: pointer;
+  transition: color 0.2s ease;
+  font-family: var(--font); letter-spacing: -0.01em;
+  position: relative; z-index: 1;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+.tab-btn:hover { color: rgba(255,255,255,0.75); }
+.tab-btn.active { color: var(--white); font-weight: 700; text-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+
+/* ─── PANEL VIEWPORT (clipping container) ─── */
+.tab-viewport {
+  overflow: hidden;
+  width: 100%;
+  position: relative;
+}
+/* The track holds all 3 panels side by side */
+.tab-track {
+  display: flex;
+  width: 300%;
+  transition: transform 0.48s cubic-bezier(0.77, 0, 0.18, 1);
+  will-change: transform;
+}
+.tab-panel {
+  width: calc(100% / 3);
+  flex-shrink: 0;
+  min-width: 0;
+}
+/* always visible — no display:none ever */
+.tab-panel .scroll-reveal { opacity: 1 !important; transform: none !important; }
+
+/* ─── APPLE CARDS ─── */
+.apple-card {
+  background: var(--white); border: 0.5px solid var(--gray-200);
+  border-radius: var(--radius-xl); padding: 28px 32px;
+  box-shadow: var(--shadow-sm); margin-bottom: 16px;
+  transition: box-shadow 0.2s;
+}
+.apple-card:hover { box-shadow: var(--shadow-md); }
+.card-title { font-size: 17px; font-weight: 600; color: var(--gray-900); letter-spacing: -0.01em; margin-bottom: 20px; }
+
+/* ─── SLIDERS ─── */
+.slider-group { display: flex; flex-direction: column; gap: 18px; }
+.slider-row { display: flex; align-items: center; gap: 16px; }
+.slider-lbl { font-size: 13px; color: var(--gray-600); min-width: 210px; font-weight: 400; }
+.slider-track { flex: 1; position: relative; }
+input[type=range] {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 4px;
+  background: var(--gray-200); border-radius: 2px; outline: none; cursor: pointer;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px;
+  background: var(--white); border: 2px solid var(--blue);
+  border-radius: 50%; box-shadow: 0 2px 6px rgba(0,113,227,0.3);
+  transition: transform 0.1s;
+}
+input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+input[type=range]::-moz-range-thumb {
+  width: 20px; height: 20px; background: var(--white);
+  border: 2px solid var(--blue); border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0,113,227,0.3);
+}
+.slider-val { font-size: 14px; font-weight: 600; color: var(--gray-900); min-width: 72px; text-align: right; letter-spacing: -0.01em; }
+
+/* ─── METRICS ─── */
+.metrics-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+@media(max-width:800px) { .metrics-grid { grid-template-columns: repeat(2,1fr); } }
+.metric-tile {
+  background: var(--gray-50); border-radius: var(--radius-md);
+  border: 0.5px solid var(--gray-200); padding: 18px 18px 16px;
+}
+.metric-tile-label { font-size: 11px; color: var(--gray-400); font-weight: 500; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+.metric-tile-val { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; color: var(--gray-900); }
+.metric-tile-val.danger { color: var(--red); }
+.metric-tile-sub { font-size: 11px; color: var(--gray-400); margin-top: 4px; }
+
+/* ─── SAVINGS CARDS ─── */
+.savings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+.saving-card {
+  border-radius: var(--radius-lg); padding: 22px 24px;
+  position: relative; overflow: hidden;
+}
+.saving-card.s40 { background: linear-gradient(135deg, #e8f9ee 0%, #d1f5e0 100%); border: 0.5px solid rgba(48,209,88,0.3); }
+.saving-card.s60 { background: linear-gradient(135deg, #d1f5e0 0%, #b5edcc 100%); border: 0.5px solid rgba(48,209,88,0.4); }
+.saving-card-label { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #1a7a36; margin-bottom: 6px; }
+.saving-card-val { font-size: 30px; font-weight: 700; color: #065f1e; letter-spacing: -0.03em; }
+.saving-card-sub { font-size: 12px; color: #2d7a45; margin-top: 4px; }
+
+/* ─── INCENTIVE GRID ─── */
+.incentive-masonry { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.inc-card {
+  background: var(--white); border: 0.5px solid var(--gray-200);
+  border-radius: var(--radius-md); padding: 18px 20px;
+  box-shadow: var(--shadow-sm); transition: all 0.18s;
+}
+.inc-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.inc-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 100px; margin-bottom: 10px;
+}
+.tag-fin { background: rgba(0,113,227,0.1); color: var(--blue-dark); }
+.tag-growth { background: rgba(94,92,230,0.1); color: #4038c7; }
+.tag-culture { background: rgba(48,209,88,0.1); color: #1a7a36; }
+.tag-wellbeing { background: rgba(255,149,0,0.1); color: #b36200; }
+.inc-title { font-size: 14px; font-weight: 600; color: var(--gray-900); margin-bottom: 6px; letter-spacing: -0.01em; }
+.inc-desc { font-size: 12px; color: var(--gray-500); line-height: 1.55; }
+
+/* ─── KPI TABLE ─── */
+.kpi-table { width: 100%; margin-top: 20px; }
+.kpi-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 0; border-bottom: 0.5px solid var(--gray-100);
+}
+.kpi-row:last-child { border-bottom: none; }
+.kpi-name { font-size: 13px; color: var(--gray-700); }
+.kpi-badge { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 100px; }
+.kpi-red { background: rgba(255,59,48,0.1); color: var(--red); }
+.kpi-amber { background: rgba(255,149,0,0.1); color: var(--orange); }
+.kpi-green { background: rgba(48,209,88,0.1); color: #1a7a36; }
+
+/* ─── ROADMAP ─── */
+.phase-row { display: flex; gap: 14px; margin-bottom: 14px; align-items: flex-start; }
+.phase-num-circle {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; margin-top: 1px;
+}
+.ph1 { background: rgba(0,113,227,0.12); color: var(--blue); }
+.ph2 { background: rgba(94,92,230,0.12); color: var(--indigo); }
+.ph3 { background: rgba(48,209,88,0.12); color: #1a7a36; }
+.ph4 { background: rgba(255,149,0,0.12); color: var(--orange); }
+.ph5 { background: rgba(255,59,48,0.1); color: var(--red); }
+.ph6 { background: rgba(191,90,242,0.1); color: var(--purple); }
+.phase-body { flex: 1; }
+.phase-title { font-size: 13px; font-weight: 600; color: var(--gray-900); margin-bottom: 2px; letter-spacing: -0.01em; }
+.phase-timeline { font-size: 11px; color: var(--gray-400); margin-bottom: 6px; }
+.phase-items { font-size: 12px; color: var(--gray-500); line-height: 1.7; }
+.phase-connector { width: 1px; height: 10px; background: var(--gray-200); margin: 2px 0 2px 14px; }
+
+/* ─── CHART ─── */
+.chart-wrapper { height: 220px; position: relative; margin-top: 12px; }
+.chart-legend { display: flex; gap: 16px; margin-bottom: 8px; }
+.legend-dot { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.legend-label { font-size: 12px; color: var(--gray-500); display: flex; align-items: center; gap: 5px; }
+
+/* ─── NEXT BEST ACTION ─── */
+.nba-section { margin-top: 60px; }
+.nba-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media(max-width:700px) { .nba-grid { grid-template-columns: 1fr; } }
+.nba-card {
+  border-radius: var(--radius-xl); overflow: hidden;
+  box-shadow: var(--shadow-md); transition: all 0.22s;
+  cursor: default;
+}
+.nba-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-xl); }
+.nba-header { padding: 24px 26px 20px; }
+.nba-card.ops .nba-header { background: linear-gradient(135deg, #0a0a23 0%, #0d1b3e 100%); }
+.nba-card.hr .nba-header { background: linear-gradient(135deg, #1a0a2e 0%, #2d1b4e 100%); }
+.nba-card.wfm .nba-header { background: linear-gradient(135deg, #0a1f0d 0%, #0d2e14 100%); }
+.nba-card.qa .nba-header { background: linear-gradient(135deg, #1f1500 0%, #2e1f00 100%); }
+.nba-role-icon { font-size: 28px; margin-bottom: 12px; }
+.nba-role { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 4px; }
+.nba-card.ops .nba-role { color: rgba(41,151,255,0.9); }
+.nba-card.hr .nba-role { color: rgba(191,90,242,0.9); }
+.nba-card.wfm .nba-role { color: rgba(48,209,88,0.9); }
+.nba-card.qa .nba-role { color: rgba(255,149,0,0.9); }
+.nba-title { font-size: 20px; font-weight: 700; color: var(--white); letter-spacing: -0.02em; line-height: 1.2; }
+.nba-body { background: var(--white); padding: 22px 26px; }
+.nba-block { margin-bottom: 18px; }
+.nba-block:last-child { margin-bottom: 0; }
+.nba-block-title {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+  margin-bottom: 8px; padding-bottom: 6px; border-bottom: 0.5px solid var(--gray-100);
+}
+.nba-card.ops .nba-block-title { color: var(--blue); }
+.nba-card.hr .nba-block-title { color: var(--indigo); }
+.nba-card.wfm .nba-block-title { color: #1a7a36; }
+.nba-card.qa .nba-block-title { color: var(--orange); }
+.nba-action-list { list-style: none; }
+.nba-action-list li {
+  font-size: 13px; color: var(--gray-600); padding: 5px 0 5px 18px;
+  position: relative; line-height: 1.5; border-bottom: 0.5px solid var(--gray-50);
+}
+.nba-action-list li:last-child { border-bottom: none; }
+.nba-action-list li::before { content: '→'; position: absolute; left: 0; color: var(--gray-300); font-size: 11px; top: 6px; }
+.huddle-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.huddle-chip {
+  font-size: 11px; font-weight: 500; padding: 4px 11px; border-radius: 100px;
+  background: var(--gray-50); border: 0.5px solid var(--gray-200); color: var(--gray-600);
+}
+
+/* ─── ONE PAGE GOAL ─── */
+.goal-section {
+  margin-top: 60px;
+  background: var(--gray-900); border-radius: var(--radius-xl);
+  padding: 56px 48px; position: relative; overflow: hidden;
+}
+.goal-section::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 60% at 30% 50%, rgba(0,113,227,0.2) 0%, transparent 70%),
+              radial-gradient(ellipse 50% 60% at 80% 30%, rgba(48,209,88,0.12) 0%, transparent 60%);
+  pointer-events: none;
+}
+.goal-eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue-light); margin-bottom: 10px; }
+.goal-title { font-size: 40px; font-weight: 700; color: var(--white); letter-spacing: -0.03em; line-height: 1.1; margin-bottom: 14px; }
+.goal-title span { background: linear-gradient(90deg, #2997ff, #30d158); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.goal-sub { font-size: 16px; color: rgba(255,255,255,0.5); margin-bottom: 40px; font-weight: 300; max-width: 520px; }
+.goal-tracks { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+@media(max-width:800px) { .goal-tracks { grid-template-columns: repeat(2,1fr); } }
+.goal-track {
+  background: rgba(255,255,255,0.06); border: 0.5px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-md); padding: 18px 18px 16px;
+  transition: background 0.18s;
+}
+.goal-track:hover { background: rgba(255,255,255,0.09); }
+.track-icon { font-size: 22px; margin-bottom: 10px; }
+.track-name { font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 6px; }
+.ops-track .track-name { color: rgba(41,151,255,0.9); }
+.hr-track .track-name { color: rgba(191,90,242,0.9); }
+.wfm-track .track-name { color: rgba(48,209,88,0.9); }
+.qa-track .track-name { color: rgba(255,149,0,0.9); }
+.track-goal { font-size: 13px; color: rgba(255,255,255,0.6); line-height: 1.5; font-weight: 300; }
+.track-kpi { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.35); margin-top: 8px; text-transform: uppercase; letter-spacing: 0.04em; }
+
+/* ─── FOOTER ─── */
+.footer {
+  background: var(--gray-900); padding: 32px 24px;
+  text-align: center; margin-top: 0;
+}
+.footer-text { font-size: 12px; color: var(--gray-600); }
+
+/* ─── SECTION DIVIDER ─── */
+.section-divider { height: 1px; background: var(--gray-100); margin: 52px 0; }
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:700px) {
+  .incentive-masonry { grid-template-columns: 1fr; }
+  .savings-grid { grid-template-columns: 1fr; }
+  .derived-grid { grid-template-columns: repeat(2,1fr); }
+  .nba-grid { grid-template-columns: 1fr; }
+  .attr-top { gap: 16px; }
+  .goal-tracks { grid-template-columns: 1fr 1fr; }
+  .metrics-grid { grid-template-columns: 1fr 1fr; }
+  .goal-section { padding: 36px 24px; }
+  .goal-title { font-size: 28px; }
+  .tab-btn { font-size: 11px; padding: 8px 8px; }
+}
+
+/* ─── HELP SECTION ─── */
+.help-section { margin-top: 60px; }
+.help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 28px; }
+@media(max-width:700px) { .help-grid { grid-template-columns: 1fr; } }
+.help-card {
+  background: var(--white); border: 0.5px solid var(--gray-200);
+  border-radius: var(--radius-xl); overflow: hidden;
+  box-shadow: var(--shadow-sm); transition: all 0.2s;
+}
+.help-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.help-card-header {
+  padding: 20px 24px 16px;
+  display: flex; align-items: flex-start; gap: 14px;
+}
+.help-icon-wrap {
+  width: 42px; height: 42px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+  flex-shrink: 0;
+}
+.hi-blue { background: rgba(0,113,227,0.1); }
+.hi-green { background: rgba(48,209,88,0.1); }
+.hi-orange { background: rgba(255,149,0,0.1); }
+.hi-purple { background: rgba(94,92,230,0.1); }
+.hi-red { background: rgba(255,59,48,0.1); }
+.hi-teal { background: rgba(50,173,230,0.1); }
+.help-card-title { font-size: 15px; font-weight: 700; color: var(--gray-900); letter-spacing: -0.01em; margin-bottom: 3px; }
+.help-card-sub { font-size: 12px; color: var(--gray-400); }
+.help-card-body { padding: 0 24px 20px; }
+.help-step {
+  display: flex; gap: 12px; padding: 9px 0;
+  border-bottom: 0.5px solid var(--gray-50);
+  align-items: flex-start;
+}
+.help-step:last-child { border-bottom: none; }
+.help-step-num {
+  width: 22px; height: 22px; border-radius: 50%;
+  background: var(--blue); color: var(--white);
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px;
+}
+.help-step-text { font-size: 13px; color: var(--gray-600); line-height: 1.55; }
+.help-step-text strong { color: var(--gray-900); }
+.help-faq { margin-top: 28px; }
+.faq-item {
+  border-bottom: 0.5px solid var(--gray-100);
+  overflow: hidden;
+}
+.faq-item:last-child { border-bottom: none; }
+.faq-q {
+  width: 100%; text-align: left; padding: 14px 0;
+  font-size: 14px; font-weight: 600; color: var(--gray-800);
+  background: none; border: none; cursor: pointer;
+  font-family: var(--font); display: flex; justify-content: space-between; align-items: center;
+  gap: 12px; letter-spacing: -0.01em;
+}
+.faq-q:hover { color: var(--blue); }
+.faq-chevron { font-size: 12px; color: var(--gray-400); transition: transform 0.25s ease; flex-shrink: 0; }
+.faq-item.open .faq-chevron { transform: rotate(180deg); }
+.faq-a {
+  font-size: 13px; color: var(--gray-500); line-height: 1.65;
+  max-height: 0; overflow: hidden;
+  transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1), padding 0.25s ease;
+  padding: 0 0 0;
+}
+.faq-item.open .faq-a { max-height: 400px; padding: 0 0 14px; }
+.help-tip-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-top: 28px; }
+@media(max-width:700px) { .help-tip-grid { grid-template-columns: 1fr; } }
+.help-tip {
+  background: var(--gray-50); border: 0.5px solid var(--gray-200);
+  border-radius: var(--radius-md); padding: 16px 16px 14px;
+}
+.help-tip-icon { font-size: 22px; margin-bottom: 8px; }
+.help-tip-title { font-size: 12px; font-weight: 700; color: var(--gray-800); margin-bottom: 4px; letter-spacing: -0.01em; }
+.help-tip-text { font-size: 11px; color: var(--gray-500); line-height: 1.55; }
+
+/* ─── SCROLL ANIMATION ─── */
+.scroll-reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.5s ease, transform 0.5s ease; }
+.scroll-reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="navbar-inner">
+    <div class="nav-logo">
+      <div class="nav-logo-dot"></div>
+      SharkMetrix
+    </div>
+    <div class="nav-links">
+      <a class="nav-link active" href="#calculator" onclick="switchTab(0);return false;">Calculator</a>
+      <a class="nav-link" href="#incentives" onclick="switchTab(1);return false;">Incentives</a>
+      <a class="nav-link" href="#roadmap" onclick="switchTab(2);return false;">Roadmap</a>
+      <a class="nav-link" href="#nba" onclick="document.getElementById('nba').scrollIntoView({behavior:'smooth'});return false;">Next Best Action</a>
+      <a class="nav-link" href="#help" onclick="document.getElementById('help').scrollIntoView({behavior:'smooth'});return false;">Help</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">BPO Operations Intelligence Platform</div>
+  <h1 class="hero-title">Stop the <span>revenue leak.</span><br>Fix attrition for good.</h1>
+  <p class="hero-sub">The first intelligent dashboard built exclusively for inbound voice contact centres. Calculate leakage, plan recovery, align your entire team.</p>
+  <div class="hero-pills">
+    <span class="hero-pill">Revenue Calculator</span>
+    <span class="hero-pill">8-Point Incentive Framework</span>
+    <span class="hero-pill">Dynamic Risk Roadmap</span>
+    <span class="hero-pill">Next Best Action by Role</span>
+    <span class="hero-pill">Team Alignment Goals</span>
+    <span class="hero-pill">📖 Help & How-to Guide</span>
+  </div>
+</section>
+
+<!-- LIVE STATUS BAR -->
+<div class="status-bar">
+  <div class="status-bar-inner">
+    <div class="status-item">
+      <div class="status-label">Weekly Attrition</div>
+      <div class="status-value red" id="sb-weekly">3.50%</div>
+      <div class="status-badge badge-danger" id="sb-risk-chip">CRITICAL</div>
+    </div>
+    <div class="status-item">
+      <div class="status-label">Monthly Compounded</div>
+      <div class="status-value orange" id="sb-monthly">~14.0%</div>
+      <div class="status-badge badge-warn">ABOVE TARGET</div>
+    </div>
+    <div class="status-item">
+      <div class="status-label">Annual Projected</div>
+      <div class="status-value red" id="sb-annual">~83%</div>
+      <div class="status-badge badge-danger">BENCHMARK: 30-45%</div>
+    </div>
+    <div class="status-item">
+      <div class="status-label">Agents Lost / Month</div>
+      <div class="status-value red" id="sb-agents">28</div>
+      <div class="status-badge badge-danger" id="sb-floor">of 200 floor</div>
+    </div>
+    <div class="status-item">
+      <div class="status-label">Annual Revenue Risk</div>
+      <div class="status-value red" id="sb-rev">$320K</div>
+      <div class="status-badge badge-danger">RAMP LEAKAGE</div>
+    </div>
+    <div class="status-item">
+      <div class="status-label">Replacement Cost / Yr</div>
+      <div class="status-value red" id="sb-repl">$2.5M</div>
+      <div class="status-badge badge-danger">AVOIDABLE</div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- ATTRITION CONTROL -->
+  <section id="calculator" class="scroll-reveal" style="margin-bottom:32px;">
+    <div class="section-header">
+      <div class="section-eyebrow">Attrition Control</div>
+      <div class="section-title-lg">Set your attrition rate</div>
+      <div class="section-sub">All metrics, roadmaps and team actions update instantly.</div>
+    </div>
+
+    <div class="attr-control">
+      <div class="attr-top">
+        <div class="attr-label-block">
+          <div class="attr-label-eyebrow">Weekly Attrition Rate</div>
+          <div class="attr-label-main">Enter your current rate or pick from list</div>
+        </div>
+        <div class="attr-input-group">
+          <div class="attr-num-box">
+            <input class="attr-num-input" type="number" id="attrInput" min="0.01" max="99.99" step="0.01" value="3.50" oninput="syncFromInput()">
+            <span class="attr-pct">%</span>
+          </div>
+          <div class="attr-select-wrap">
+            <select class="attr-sel" id="attrSelect" onchange="syncFromSelect()">
+              <option value="">— Pick rate —</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="attr-bottom">
+        <span class="attr-quick-label">Quick:</span>
+        <button class="qbtn" onclick="setAttr(0.5)">0.5%</button>
+        <button class="qbtn" onclick="setAttr(1)">1%</button>
+        <button class="qbtn" onclick="setAttr(1.5)">1.5%</button>
+        <button class="qbtn" onclick="setAttr(2)">2%</button>
+        <button class="qbtn" onclick="setAttr(2.5)">2.5%</button>
+        <button class="qbtn active" onclick="setAttr(3.5)">3.5%</button>
+        <button class="qbtn" onclick="setAttr(5)">5%</button>
+        <button class="qbtn" onclick="setAttr(7)">7%</button>
+        <button class="qbtn" onclick="setAttr(10)">10%</button>
+        <button class="qbtn" onclick="setAttr(15)">15%</button>
+      </div>
+    </div>
+
+    <!-- RISK BANNER -->
+    <div class="risk-banner critical" id="riskBanner">
+      <div class="risk-dot critical" id="riskDot"></div>
+      <span id="riskText">Attrition is at CRITICAL level. Escalate to senior leadership immediately. Revenue and SLA impact is already happening.</span>
+      <span class="risk-chip critical" id="riskChip">CRITICAL</span>
+    </div>
+
+    <!-- DERIVED STATS -->
+    <div class="derived-grid">
+      <div class="derived-card">
+        <div class="derived-label">Monthly (compounded)</div>
+        <div class="derived-val red" id="d-monthly">~14.0%</div>
+      </div>
+      <div class="derived-card">
+        <div class="derived-label">Annual (compounded)</div>
+        <div class="derived-val red" id="d-annual">~83%</div>
+      </div>
+      <div class="derived-card">
+        <div class="derived-label">BPO Industry Benchmark</div>
+        <div class="derived-val neutral">30 – 45% / yr</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TABS -->
+  <div class="tab-row" id="mainTabs">
+    <div class="tab-pill" id="tabPill"></div>
+    <button class="tab-btn active" id="tbtn-0" onclick="switchTab(0)">📊 Revenue Calculator</button>
+    <button class="tab-btn" id="tbtn-1" onclick="switchTab(1)">🎯 Incentive Plan</button>
+    <button class="tab-btn" id="tbtn-2" onclick="switchTab(2)">🗺 Project Roadmap</button>
+  </div>
+
+  <!-- PANEL VIEWPORT -->
+  <div class="tab-viewport">
+    <div class="tab-track" id="tabTrack">
+
+      <!-- PANEL 0: REVENUE -->
+      <div class="tab-panel" id="panel-revenue">
+        <div class="apple-card">
+          <div class="card-title">Configure your operation</div>
+          <div class="slider-group">
+            <div class="slider-row">
+              <span class="slider-lbl">Total agents on floor</span>
+              <div class="slider-track"><input type="range" id="agents" min="10" max="2000" step="10" value="200" oninput="calc()"></div>
+              <span class="slider-val" id="agents-out">200</span>
+            </div>
+            <div class="slider-row">
+              <span class="slider-lbl">Avg monthly salary / agent (USD)</span>
+              <div class="slider-track"><input type="range" id="ctc" min="100" max="15000" step="100" value="3000" oninput="calc()"></div>
+              <span class="slider-val" id="ctc-out">$3,000</span>
+            </div>
+            <div class="slider-row">
+              <span class="slider-lbl">Hiring + training cost (x salary)</span>
+              <div class="slider-track"><input type="range" id="hcost" min="0.5" max="5" step="0.5" value="2.5" oninput="calc()"></div>
+              <span class="slider-val" id="hcost-out">2.5x</span>
+            </div>
+            <div class="slider-row">
+              <span class="slider-lbl">Revenue / agent / month (USD)</span>
+              <div class="slider-track"><input type="range" id="rev" min="500" max="35000" step="500" value="8000" oninput="calc()"></div>
+              <span class="slider-val" id="rev-out">$8,000</span>
+            </div>
+          </div>
+        </div>
+        <div class="apple-card">
+          <div class="card-title">Annual leakage — current attrition rate</div>
+          <div class="metrics-grid">
+            <div class="metric-tile">
+              <div class="metric-tile-label">Agents lost / month</div>
+              <div class="metric-tile-val danger" id="lost-mo">28</div>
+              <div class="metric-tile-sub">compounded monthly rate</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-tile-label">Replacement cost / yr</div>
+              <div class="metric-tile-val danger" id="repl-cost">$2.5M</div>
+              <div class="metric-tile-sub">hiring + training</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-tile-label">Lost productive days / yr</div>
+              <div class="metric-tile-val danger" id="lost-days">4,032</div>
+              <div class="metric-tile-sub">avg 12-day ramp-up</div>
+            </div>
+            <div class="metric-tile">
+              <div class="metric-tile-label">Revenue at risk / yr</div>
+              <div class="metric-tile-val danger" id="rev-risk">$320K</div>
+              <div class="metric-tile-sub">ramp period leakage</div>
+            </div>
+          </div>
+          <div class="savings-grid">
+            <div class="saving-card s40">
+              <div class="saving-card-label">40% reduction saves</div>
+              <div class="saving-card-val" id="save40">$1.0M</div>
+              <div class="saving-card-sub" id="save40-rev">+ $128K revenue recovered</div>
+            </div>
+            <div class="saving-card s60">
+              <div class="saving-card-label">60% reduction saves</div>
+              <div class="saving-card-val" id="save60">$1.5M</div>
+              <div class="saving-card-sub" id="save60-rev">+ $192K revenue recovered</div>
+            </div>
+          </div>
+        </div>
+        <div class="apple-card">
+          <div class="card-title">Monthly cost breakdown</div>
+          <div class="chart-legend">
+            <div class="legend-label"><div class="legend-dot" style="background:#ff3b30;"></div> Replacement cost</div>
+            <div class="legend-label"><div class="legend-dot" style="background:#0071e3;"></div> Lost revenue (ramp)</div>
+          </div>
+          <div class="chart-wrapper"><canvas id="costChart"></canvas></div>
+        </div>
+      </div><!-- /panel-revenue -->
+
+      <!-- PANEL 1: INCENTIVES -->
+      <div class="tab-panel" id="panel-incentives">
+        <div class="apple-card">
+          <div class="card-title">8-point incentive framework — inbound voice BPO</div>
+          <div class="incentive-masonry">
+            <div class="inc-card"><span class="inc-tag tag-fin">Financial</span><div class="inc-title">Retention bonus ladder</div><div class="inc-desc">$150 at 3 months, $300 at 6 months, $600 at 12 months on top of salary. Milestone payouts lock agents in at the highest-risk churn windows.</div></div>
+            <div class="inc-card"><span class="inc-tag tag-fin">Financial</span><div class="inc-title">Performance-linked pay</div><div class="inc-desc">Monthly variable tied to CSAT + FCR + AHT composite. Top 20% earn $100–$250 bonus. Connects income directly to client outcomes.</div></div>
+            <div class="inc-card"><span class="inc-tag tag-growth">Career</span><div class="inc-title">Fast-track promotion track</div><div class="inc-desc">Agent → SME → QA → TL path with clear KPI and tenure gates. A visible 12-month career path is the single most powerful retention lever in BPO.</div></div>
+            <div class="inc-card"><span class="inc-tag tag-growth">Career</span><div class="inc-title">Certification pay bump</div><div class="inc-desc">$50–$100/month uplift for product knowledge or voice quality certs. Agents who are learning are 40% less likely to quit within 6 months.</div></div>
+            <div class="inc-card"><span class="inc-tag tag-culture">Culture</span><div class="inc-title">Squad-based CSAT competition</div><div class="inc-desc">Teams of 10–12 compete monthly. Winning squad earns outing + $50/head cash. Peer accountability and belonging cut individual exit intent.</div></div>
+            <div class="inc-card"><span class="inc-tag tag-culture">Culture</span><div class="inc-title">Transparent floor governance</div><div class="inc-desc">Share attrition data and recovery plans with agents weekly — not just leadership. Feeling informed and respected is a primary stay driver.</div></div>
+            <div class="inc-card"><span class="inc-tag tag-wellbeing">Wellbeing</span><div class="inc-title">Shift-swap flexibility</div><div class="inc-desc">Self-service shift swap with same-day TL approval. Rigid rosters are a top-3 exit reason in inbound voice. This fix costs $0 and works in week one.</div></div>
+            <div class="inc-card"><span class="inc-tag tag-wellbeing">Wellbeing</span><div class="inc-title">30-day buddy program</div><div class="inc-desc">New joiners paired with a senior agent. TL check-ins at days 7, 14, and 30. Directly targets the first 90 days where 80% of BPO attrition happens.</div></div>
+          </div>
+          <div class="kpi-table">
+            <div style="font-size:12px;font-weight:600;color:var(--gray-400);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;padding-top:16px;border-top:0.5px solid var(--gray-100);">KPI Targets</div>
+            <div class="kpi-row"><span class="kpi-name">30-day attrition rate</span><span class="kpi-badge kpi-red">Target &lt; 5%</span></div>
+            <div class="kpi-row"><span class="kpi-name">90-day attrition rate</span><span class="kpi-badge kpi-amber">Target &lt; 12%</span></div>
+            <div class="kpi-row"><span class="kpi-name">Time to full productivity</span><span class="kpi-badge kpi-amber">Target &lt; 21 days</span></div>
+            <div class="kpi-row"><span class="kpi-name">Exit interview completion</span><span class="kpi-badge kpi-green">Target 100%</span></div>
+            <div class="kpi-row"><span class="kpi-name">Internal promotion rate</span><span class="kpi-badge kpi-green">Target &gt; 15% / yr</span></div>
+          </div>
+        </div>
+      </div><!-- /panel-incentives -->
+
+      <!-- PANEL 2: ROADMAP -->
+      <div class="tab-panel" id="panel-roadmap">
+        <div id="roadmap-content"></div>
+      </div><!-- /panel-roadmap -->
+
+    </div><!-- /tab-track -->
+  </div><!-- /tab-viewport -->
+
+  <!-- NEXT BEST ACTION -->
+  <div class="section-divider"></div>
+  <section id="nba" class="nba-section scroll-reveal">
+    <div class="section-header">
+      <div class="section-eyebrow">Next Best Action</div>
+      <div class="section-title-lg">Your role. Your priorities. Right now.</div>
+      <div class="section-sub">Tailored actions for every leader on your floor — based on current attrition risk level.</div>
+    </div>
+
+    <div class="nba-grid">
+      <!-- OPS -->
+      <div class="nba-card ops">
+        <div class="nba-header">
+          <div class="nba-role-icon">⚙️</div>
+          <div class="nba-role">Operations Manager</div>
+          <div class="nba-title">Own the numbers.<br>Drive the floor.</div>
+        </div>
+        <div class="nba-body">
+          <div class="nba-block">
+            <div class="nba-block-title">Immediate Actions This Week</div>
+            <ul class="nba-action-list" id="ops-actions"></ul>
+          </div>
+          <div class="nba-block">
+            <div class="nba-block-title">Huddle Points for Daily Briefing</div>
+            <div class="huddle-chips" id="ops-huddle"></div>
+          </div>
+          <div class="nba-block">
+            <div class="nba-block-title">KPI to Watch</div>
+            <ul class="nba-action-list" id="ops-kpis"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- HR -->
+      <div class="nba-card hr">
+        <div class="nba-header">
+          <div class="nba-role-icon">🧠</div>
+          <div class="nba-role">HR Business Partner</div>
+          <div class="nba-title">Retain talent.<br>Before they decide to leave.</div>
+        </div>
+        <div class="nba-body">
+          <div class="nba-block">
+            <div class="nba-block-title">Immediate Actions This Week</div>
+            <ul class="nba-action-list" id="hr-actions"></ul>
+          </div>
+          <div class="nba-block">
+            <div class="nba-block-title">Huddle Points for HR Team</div>
+            <div class="huddle-chips" id="hr-huddle"></div>
+          </div>
+          <div class="nba-block">
+            <div class="nba-block-title">KPI to Watch</div>
+            <ul class="nba-action-list" id="hr-kpis"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- WFM -->
+      <div class="nba-card wfm">
+        <div class="nba-header">
+          <div class="nba-role-icon">📅</div>
+          <div class="nba-role">WFM Analyst</div>
+          <div class="nba-title">Schedule precision.<br>Zero capacity gaps.</div>
+        </div>
+        <div class="nba-body">
+          <div class="nba-block">
+            <div class="nba-block-title">Immediate Actions This Week</div>
+            <ul class="nba-action-list" id="wfm-actions"></ul>
+          </div>
+          <div class="nba-block">
+            <div class="nba-block-title">Huddle Points for WFM Stand-Up</div>
+            <div class="huddle-chips" id="wfm-huddle"></div>
+          </div>
+          <div class="nba-block">
+            <div class="nba-block-title">KPI to Watch</div>
+            <ul class="nba-action-list" id="wfm-kpis"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- QA -->
+      <div class="nba-card qa">
+        <div class="nba-header">
+          <div class="nba-role-icon">🎯</div>
+          <div class="nba-role">Quality Assurance Leader</div>
+          <div class="nba-title">Quality is the mirror.<br>Attrition is the reflection.</div>
+        </div>
+        <div class="nba-body">
+          <div class="nba-block">
+            <div class="nba-block-title">Immediate Actions This Week</div>
+            <ul class="nba-action-list" id="qa-actions"></ul>
+          </div>
+          <div class="nba-block">
+            <div class="nba-block-title">Huddle Points for QA Team</div>
+            <div class="huddle-chips" id="qa-huddle"></div>
+          </div>
+          <div class="nba-block">
+            <div class="nba-block-title">KPI to Watch</div>
+            <ul class="nba-action-list" id="qa-kpis"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ONE PAGE GOAL -->
+  <section class="goal-section scroll-reveal" style="margin-top:60px;">
+    <div class="goal-eyebrow">One Team. One Goal.</div>
+    <div class="goal-title">Reduce attrition by <span id="goal-target">40–60%</span><br>in 6 months.</div>
+    <div class="goal-sub">Every role on this page has one shared outcome. Here's how each team gets there.</div>
+    <div class="goal-tracks">
+      <div class="goal-track ops-track">
+        <div class="track-icon">⚙️</div>
+        <div class="track-name">Operations</div>
+        <div class="track-goal">Run attrition war-room weekly. Own TL accountability. Deliver floor transparency.</div>
+        <div class="track-kpi" id="ops-goal-kpi">Target: weekly attrition below 2.1%</div>
+      </div>
+      <div class="goal-track hr-track">
+        <div class="track-icon">🧠</div>
+        <div class="track-name">HR</div>
+        <div class="track-goal">100% exit interview coverage. Retention bonus live. Buddy program active.</div>
+        <div class="track-kpi">Target: 30-day attrition &lt; 5%</div>
+      </div>
+      <div class="goal-track wfm-track">
+        <div class="track-icon">📅</div>
+        <div class="track-name">WFM</div>
+        <div class="track-goal">Weekly attrition rate updated every Monday. Shift flexibility enabled. Ramp tracking active.</div>
+        <div class="track-kpi">Target: ramp time &lt; 21 days</div>
+      </div>
+      <div class="goal-track qa-track">
+        <div class="track-icon">🎯</div>
+        <div class="track-name">QA</div>
+        <div class="track-goal">Flag quality drops in agents under 90 days. Coaching before corrective. CSAT stabilised.</div>
+        <div class="track-kpi">Target: CSAT +4–5 pts in 6 months</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HELP SECTION -->
+  <div class="section-divider"></div>
+  <section id="help" class="help-section scroll-reveal">
+    <div class="section-header">
+      <div class="section-eyebrow">Help & Guide</div>
+      <div class="section-title-lg">How to use SharkMetrix.</div>
+      <div class="section-sub">Everything you need to get full value from this dashboard — step by step, by feature, by role.</div>
+    </div>
+
+    <!-- HOW-TO CARDS -->
+    <div class="help-grid">
+
+      <div class="help-card">
+        <div class="help-card-header">
+          <div class="help-icon-wrap hi-blue">🎛️</div>
+          <div>
+            <div class="help-card-title">Step 1 — Set your attrition rate</div>
+            <div class="help-card-sub">Start here. Everything else updates from this number.</div>
+          </div>
+        </div>
+        <div class="help-card-body">
+          <div class="help-step"><div class="help-step-num">1</div><div class="help-step-text">Calculate last week's rate: <strong>(agents who left ÷ total active agents) × 100</strong></div></div>
+          <div class="help-step"><div class="help-step-num">2</div><div class="help-step-text">Type it directly in the <strong>large number input box</strong> at the top of the page</div></div>
+          <div class="help-step"><div class="help-step-num">3</div><div class="help-step-text">Or use the <strong>dropdown</strong> to pick a preset value from 0.01% to 99.99%</div></div>
+          <div class="help-step"><div class="help-step-num">4</div><div class="help-step-text">Or tap any <strong>Quick select button</strong> (0.5%, 1%, 1.5%... 15%) for one-click entry</div></div>
+          <div class="help-step"><div class="help-step-num">5</div><div class="help-step-text">Watch the <strong>Risk Banner</strong> update — Healthy, Moderate, High, or Critical</div></div>
+        </div>
+      </div>
+
+      <div class="help-card">
+        <div class="help-card-header">
+          <div class="help-icon-wrap hi-green">📊</div>
+          <div>
+            <div class="help-card-title">Step 2 — Revenue Calculator</div>
+            <div class="help-card-sub">Quantify exactly how much attrition is costing you.</div>
+          </div>
+        </div>
+        <div class="help-card-body">
+          <div class="help-step"><div class="help-step-num">1</div><div class="help-step-text">Click <strong>Revenue Calculator</strong> tab — it's the first tab below the attrition control</div></div>
+          <div class="help-step"><div class="help-step-num">2</div><div class="help-step-text">Drag the <strong>Agents on floor</strong> slider to your current headcount (10–2,000)</div></div>
+          <div class="help-step"><div class="help-step-num">3</div><div class="help-step-text">Set <strong>Monthly salary per agent</strong> — blended average across your floor ($100–$15,000)</div></div>
+          <div class="help-step"><div class="help-step-num">4</div><div class="help-step-text">Set <strong>Training cost multiplier</strong> — use 2.5x if unsure (industry standard)</div></div>
+          <div class="help-step"><div class="help-step-num">5</div><div class="help-step-text">Set <strong>Revenue per agent per month</strong> — total billed revenue ÷ active headcount</div></div>
+          <div class="help-step"><div class="help-step-num">6</div><div class="help-step-text">Read the 4 leakage tiles and the <strong>40% / 60% savings cards</strong> — these are your business case numbers</div></div>
+        </div>
+      </div>
+
+      <div class="help-card">
+        <div class="help-card-header">
+          <div class="help-icon-wrap hi-purple">🎯</div>
+          <div>
+            <div class="help-card-title">Step 3 — Incentive Plan</div>
+            <div class="help-card-sub">8 proven retention interventions, ready to deploy.</div>
+          </div>
+        </div>
+        <div class="help-card-body">
+          <div class="help-step"><div class="help-step-num">1</div><div class="help-step-text">Click the <strong>Incentive Plan</strong> tab — it slides into view automatically</div></div>
+          <div class="help-step"><div class="help-step-num">2</div><div class="help-step-text">Review all 8 cards — <strong>Financial, Career, Culture, Wellbeing</strong></div></div>
+          <div class="help-step"><div class="help-step-num">3</div><div class="help-step-text">Prioritise <strong>Retention bonus ladder + 30-day buddy program</strong> first — highest impact, lowest cost</div></div>
+          <div class="help-step"><div class="help-step-num">4</div><div class="help-step-text">Use the <strong>KPI targets table</strong> at the bottom to set your monthly benchmarks</div></div>
+          <div class="help-step"><div class="help-step-num">5</div><div class="help-step-text">Review this tab monthly with your <strong>HR Business Partner</strong> to track which incentives are live</div></div>
+        </div>
+      </div>
+
+      <div class="help-card">
+        <div class="help-card-header">
+          <div class="help-icon-wrap hi-orange">🗺️</div>
+          <div>
+            <div class="help-card-title">Step 4 — Project Roadmap</div>
+            <div class="help-card-sub">Your personalised recovery plan based on risk level.</div>
+          </div>
+        </div>
+        <div class="help-card-body">
+          <div class="help-step"><div class="help-step-num">1</div><div class="help-step-text">Click <strong>Project Roadmap</strong> tab — the plan shown is automatically matched to your risk level</div></div>
+          <div class="help-step"><div class="help-step-num">2</div><div class="help-step-text"><strong>Change your attrition rate</strong> and the roadmap updates instantly — different risk = different plan</div></div>
+          <div class="help-step"><div class="help-step-num">3</div><div class="help-step-text">Read the <strong>alert banner</strong> at the top — it tells you how urgently to act</div></div>
+          <div class="help-step"><div class="help-step-num">4</div><div class="help-step-text">Assign a <strong>named owner</strong> to each phase in your real-world ops meeting</div></div>
+          <div class="help-step"><div class="help-step-num">5</div><div class="help-step-text">Use <strong>Success Metrics</strong> at the bottom as your weekly war-room agenda</div></div>
+        </div>
+      </div>
+
+      <div class="help-card">
+        <div class="help-card-header">
+          <div class="help-icon-wrap hi-teal">⚡</div>
+          <div>
+            <div class="help-card-title">Step 5 — Next Best Action</div>
+            <div class="help-card-sub">Role-specific actions for your entire leadership team.</div>
+          </div>
+        </div>
+        <div class="help-card-body">
+          <div class="help-step"><div class="help-step-num">1</div><div class="help-step-text">Scroll down to the <strong>Next Best Action</strong> section — or click it in the navbar</div></div>
+          <div class="help-step"><div class="help-step-num">2</div><div class="help-step-text">Find your role card: <strong>Ops Manager, HR BP, WFM Analyst, or QA Leader</strong></div></div>
+          <div class="help-step"><div class="help-step-num">3</div><div class="help-step-text">Your <strong>Immediate Actions</strong> are specific to the current risk level — change attrition rate and they update</div></div>
+          <div class="help-step"><div class="help-step-num">4</div><div class="help-step-text">Use <strong>Huddle Points</strong> as your talking points for today's daily briefing or stand-up</div></div>
+          <div class="help-step"><div class="help-step-num">5</div><div class="help-step-text">Share the relevant card with your counterpart in each team — screenshot or screen share</div></div>
+        </div>
+      </div>
+
+      <div class="help-card">
+        <div class="help-card-header">
+          <div class="help-icon-wrap hi-red">📅</div>
+          <div>
+            <div class="help-card-title">Operating cadence</div>
+            <div class="help-card-sub">How often each role should use SharkMetrix.</div>
+          </div>
+        </div>
+        <div class="help-card-body">
+          <div class="help-step"><div class="help-step-num" style="background:#ff3b30;">W</div><div class="help-step-text"><strong>Every Monday (WFM):</strong> Update attrition rate with actual headcount data. Screenshot leakage metrics for war-room.</div></div>
+          <div class="help-step"><div class="help-step-num" style="background:#ff3b30;">W</div><div class="help-step-text"><strong>Monday ops meeting (Ops):</strong> Review risk level. Check roadmap phase progress. Flag blockers.</div></div>
+          <div class="help-step"><div class="help-step-num" style="background:#ff9500;">M</div><div class="help-step-text"><strong>Monthly (HR BP):</strong> Update all 4 sliders. Review incentive plan. Track KPIs. Update exit data.</div></div>
+          <div class="help-step"><div class="help-step-num" style="background:#30d158;">Q</div><div class="help-step-text"><strong>Quarterly (Account Mgr):</strong> Export leakage figures. Prepare savings narrative for QBR using 40%/60% savings cards.</div></div>
+          <div class="help-step"><div class="help-step-num" style="background:#bf5af2;">!</div><div class="help-step-text"><strong>On trigger:</strong> If attrition jumps more than 1% in a week — open immediately, check risk level, escalate if HIGH or CRITICAL.</div></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- PRO TIPS -->
+    <div class="section-header" style="margin-top:36px;">
+      <div class="section-eyebrow">Pro Tips</div>
+      <div class="section-title-lg" style="font-size:24px;">Get the most from SharkMetrix.</div>
+    </div>
+    <div class="help-tip-grid">
+      <div class="help-tip"><div class="help-tip-icon">🎯</div><div class="help-tip-title">Use real numbers</div><div class="help-tip-text">The more accurate your salary and revenue inputs, the more credible your business case for retention investment. Validate these monthly with Finance.</div></div>
+      <div class="help-tip"><div class="help-tip-icon">🔁</div><div class="help-tip-title">Update every Monday</div><div class="help-tip-text">Attrition is a weekly signal. Updating once a month means you miss 3 weeks of early warning. Monday morning is the standard cadence.</div></div>
+      <div class="help-tip"><div class="help-tip-icon">📸</div><div class="help-tip-title">Screenshot for QBR</div><div class="help-tip-text">Screenshot the savings cards and chart from the Revenue Calculator tab. These are your before/after story for the client QBR slide.</div></div>
+      <div class="help-tip"><div class="help-tip-icon">🚨</div><div class="help-tip-title">Trust the risk level</div><div class="help-tip-text">If the banner shows CRITICAL, escalate before you finish analysing. In attrition management, speed of response matters more than perfection of plan.</div></div>
+      <div class="help-tip"><div class="help-tip-icon">👥</div><div class="help-tip-title">Share by role</div><div class="help-tip-text">Open the Next Best Action section in a team meeting. Each leader reads their own card. This takes 5 minutes and creates instant alignment across functions.</div></div>
+      <div class="help-tip"><div class="help-tip-icon">💡</div><div class="help-tip-title">Start with the buddy program</div><div class="help-tip-text">If you can only implement one incentive this week, make it the 30-day buddy program. It costs nothing and targets the 80% of exits that happen in the first 90 days.</div></div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="section-header" style="margin-top:36px;">
+      <div class="section-eyebrow">FAQ</div>
+      <div class="section-title-lg" style="font-size:24px;">Frequently asked questions.</div>
+    </div>
+    <div class="apple-card help-faq">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Why is my monthly attrition so much higher than my weekly rate? <span class="faq-chevron">▼</span></button>
+        <div class="faq-a">Weekly attrition compounds. At 3.5% weekly, you don't lose 14% monthly (4 × 3.5%) — you lose closer to 13–14% because each week's loss reduces the base for the next calculation. Over 52 weeks, this compounds to ~83% annually. This is why weekly attrition feels manageable but the annual number is shocking.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">What should I use for Revenue per agent per month? <span class="faq-chevron">▼</span></button>
+        <div class="faq-a">Take your total monthly billed revenue from the client and divide it by your active headcount for that month. If you bill hourly, use: hourly rate × productive hours per agent per month. For inbound voice BPO on typical NA contracts, a common range is $5,000–$12,000 per agent per month depending on contract terms.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">What does the 40% / 60% reduction mean on the savings cards? <span class="faq-chevron">▼</span></button>
+        <div class="faq-a">These are projections, not actuals. The 40% reduction card shows the savings if you reduce your current attrition rate by 40% — this is the conservative, realistic target for a 4–6 month retention programme. The 60% card is the stretch goal achievable with full implementation of all incentives. Neither is guaranteed — the actual savings depend on execution.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Can multiple people update the dashboard at the same time? <span class="faq-chevron">▼</span></button>
+        <div class="faq-a">The dashboard runs entirely in the browser and does not save data between sessions. Each person who opens the file sees a fresh version starting at 3.5% weekly attrition with default values. For this reason, designate one person (usually the WFM Analyst) as the owner of the Monday update. Don't have multiple people entering different numbers simultaneously — align on one set of inputs before your weekly meeting.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How do I use this in a client QBR? <span class="faq-chevron">▼</span></button>
+        <div class="faq-a">Set your actual baseline attrition rate, enter your real salary and revenue figures, then screenshot: (1) the leakage tiles showing replacement cost and revenue at risk, (2) the savings cards showing what 40–60% reduction would save, and (3) the Project Roadmap showing your recovery plan. These three screenshots tell a complete story: here is the problem, here is the cost, here is the plan.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">The roadmap shows CRITICAL but attrition spiked due to a one-time event. Should I still follow it? <span class="faq-chevron">▼</span></button>
+        <div class="faq-a">Yes — until the rate returns below 5% for two consecutive weeks, treat it as CRITICAL. One-time events that trigger attrition spikes often reveal underlying vulnerabilities that were already present. Follow Phase 1 (diagnosis) regardless of the perceived cause. If the rate recovers quickly, the roadmap will automatically revert to a lighter plan and the diagnosis steps will still have given you valuable insight.</div>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="footer-text">SharkMetrix — Contact Centre Intelligence Platform &nbsp;·&nbsp; All figures are projections based on inputs provided &nbsp;·&nbsp; Built for inbound voice BPO operations</div>
+</footer>
+
+<script>
+// ─── DROPDOWN BUILD ───
+const sel = document.getElementById('attrSelect');
+for (let v = 0.01; v <= 99.99; v = Math.round((v + 0.01) * 100) / 100) {
+  const o = document.createElement('option');
+  o.value = v.toFixed(2);
+  o.textContent = v.toFixed(2) + '%';
+  if (Math.abs(v - 3.5) < 0.005) o.selected = true;
+  sel.appendChild(o);
+}
+
+let currentAttr = 3.5;
+let chartInstance = null;
+
+// ─── RISK CONFIG ───
+function getRisk(w) {
+  if (w >= 5) return { cls: 'critical', label: 'CRITICAL', text: 'Attrition is at CRITICAL level. Escalate to senior leadership immediately. Revenue and SLA impact is already happening.' };
+  if (w >= 3) return { cls: 'high', label: 'HIGH', text: 'HIGH RISK — Revenue and SLA impact imminent. Activate emergency retention protocol now.' };
+  if (w >= 1.5) return { cls: 'moderate', label: 'MODERATE', text: 'Attrition is above benchmark. Immediate action needed in the first 90-day window.' };
+  return { cls: 'healthy', label: 'HEALTHY', text: 'Attrition is within healthy range. Focus on sustaining performance and preventing creep.' };
+}
+
+// ─── NEXT BEST ACTIONS DATA ───
+const nbaData = {
+  healthy: {
+    ops: {
+      actions: ['Review and document what is driving low attrition — replicate across all pods', 'Schedule quarterly recognition event for agents with 6+ months tenure', 'Check TL development plans — ensure leadership pipeline is active', 'Set early-warning threshold: flag any week above 2% for immediate review'],
+      huddle: ['Attrition rate trend', 'Top performer recognition', 'Career path updates', 'CSAT trends'],
+      kpis: ['Weekly attrition: stay below 1.5%', 'Internal promotion rate: track quarterly', 'TL coaching completion: 100% weekly']
+    },
+    hr: {
+      actions: ['Audit retention bonus ladder — ensure all eligible agents have received their payout', 'Run a quarterly engagement pulse survey', 'Confirm buddy program pairs are active for all agents under 30 days', 'Identify potential SMEs for the fast-track promotion pipeline'],
+      huddle: ['New joiner check-ins', 'Tenure milestone payouts', 'Promotion pipeline', 'Engagement survey results'],
+      kpis: ['Exit interview completion: 100%', '30-day attrition: below 5%', 'Retention bonus disbursement: on schedule']
+    },
+    wfm: {
+      actions: ['Update Monday attrition rate with actual headcount data', 'Confirm shift-swap mechanism is functioning without TL delays', 'Review ramp time data for last month — target under 21 days', 'Prepare monthly leakage report for ops review'],
+      huddle: ['Headcount accuracy', 'Ramp time trend', 'Shift swap requests', 'Coverage gaps'],
+      kpis: ['Ramp time: below 21 days', 'Monday update SLA: 100% on time', 'Headcount accuracy: within 2% of actual']
+    },
+    qa: {
+      actions: ['Maintain calibration sessions weekly — consistency is what keeps CSAT stable at this attrition level', 'Share positive quality trends with the floor — recognition drives retention', 'Build a coaching playbook from top-performing agents', 'Track FCR trend: sustained FCR improvement signals a stable, experienced floor'],
+      huddle: ['CSAT scores', 'FCR trend', 'Top performer behaviours', 'Calibration outcomes'],
+      kpis: ['CSAT: maintain current level or above', 'FCR: track weekly trend', 'Calibration compliance: 100%']
+    }
+  },
+  moderate: {
+    ops: {
+      actions: ['Map attrition by TL and shift — find where the problem is concentrated this week', 'Mandate weekly TL 1:1s for all agents under 90 days starting Monday', 'Brief leadership on 4-month stabilisation plan — get budget sign-off for retention bonuses', 'Establish weekly attrition war-room cadence with HR and WFM'],
+      huddle: ['TL attrition rankings', 'New joiner check-in status', 'Shift coverage gaps caused by exits', 'This week\'s exit reasons'],
+      kpis: ['Weekly attrition: bring below 2%', 'TL 1:1 completion: 80% this week, 100% by week 4', 'Exit interview completion: 100%']
+    },
+    hr: {
+      actions: ['Audit last 60 days of exit interviews — categorise into top 3 exit reasons', 'Fast-track retention bonus ladder approval — aim for live by end of week 2', 'Brief all TLs on buddy program requirements — assign senior agent partners today', 'Identify flight-risk agents using tenure under 90 days + amber signals from 1:1s'],
+      huddle: ['Top exit reasons this month', 'Retention bonus approval status', 'Flight risk list', 'Buddy program coverage'],
+      kpis: ['30-day attrition: target below 8%', 'Buddy program coverage: 100% of new joiners', 'Retention bonus: live by week 2']
+    },
+    wfm: {
+      actions: ['Update attrition rate every Monday — no exceptions', 'Calculate exact replacement cost and revenue at risk using the dashboard', 'Enable shift-swap with 4-hour TL response SLA', 'Track agents lost per shift — identify if one shift is driving most exits'],
+      huddle: ['Monday attrition update', 'Shift-specific attrition rates', 'Ramp time this month', 'Headcount gap forecast'],
+      kpis: ['Attrition rate: weekly update by 9AM Monday', 'Shift-swap SLA: 4-hour response', 'Ramp tracking: 100% of new joiners logged']
+    },
+    qa: {
+      actions: ['Increase audit frequency for agents under 90 days — they need more coaching touchpoints', 'Share quality data with agents in daily briefings — make CSAT visible and personal', 'Identify CSAT dip: is it correlated with specific TLs or shifts with high attrition?', 'Brief QA team to flag any agent who shows sudden quality drop — escalate to TL same day'],
+      huddle: ['Agents under 90 days — quality scores', 'CSAT by TL correlation', 'Same-day coaching completions', 'Error pattern summary'],
+      kpis: ['Quality audit coverage: 3 calls per agent per week for new joiners', 'CSAT: maintain or improve by 1 point this month', 'Coaching conversion: % of coaching resulting in quality improvement within 5 days']
+    }
+  },
+  high: {
+    ops: {
+      actions: ['Call emergency ops and HR war-room within 48 hours — this is not a scheduled meeting', 'Personally review the tenure distribution of agents who left last month', 'Identify top 20% high-performing agents — create a retention risk score for each', 'Flag SLA risk to client POC — proactive transparency protects the relationship'],
+      huddle: ['Emergency retention status', 'High performer at-risk list', 'SLA impact projection', 'Client notification status'],
+      kpis: ['Weekly attrition: emergency target below 3%', 'High performer retention: zero losses in next 30 days', 'SLA compliance: track daily']
+    },
+    hr: {
+      actions: ['Launch spot retention bonus today — $200 for agents who stay 60 more days, no approval lag', 'Run exit interview with every departure the same week — do not batch these', 'Brief all TLs: daily floor walks mandatory this week for agents under 6 months', 'Activate buddy program immediately — no exceptions for any new joiner or agent under 60 days'],
+      huddle: ['Spot bonus deployment status', 'Same-week exit interview completion', 'TL floor walk compliance', 'Buddy program activation count'],
+      kpis: ['Exit interview same-week completion: 100%', 'Spot bonus issued: within 24 hours of decision', 'TL floor walk: daily for all agents under 6 months']
+    },
+    wfm: {
+      actions: ['Build a 30-day headcount projection based on current attrition — show leadership the gap', 'Enable shift-swap within 24 hours — rigid schedules are accelerating exits right now', 'Calculate exact weekly revenue at risk and present it Monday morning', 'Flag any shift with more than 3 exits in the past 2 weeks as a hot zone'],
+      huddle: ['30-day headcount forecast', 'Hot zone shifts', 'Revenue at risk this week', 'Shift-swap live status'],
+      kpis: ['Headcount projection: updated weekly', 'Shift-swap live: within 24 hours of this meeting', 'Revenue at risk: presented every Monday']
+    },
+    qa: {
+      actions: ['Suspend low-priority audits — focus 100% of QA capacity on agents under 90 days and agents flagged as at risk', 'Daily coaching for any agent with a CSAT dip — same-day turnaround', 'Identify whether quality degradation is a leading indicator of the attrition spike', 'Share daily quality snapshot with the ops manager — this data feeds the war-room'],
+      huddle: ['At-risk agent quality scores', 'Daily CSAT by pod', 'Coaching completion rate', 'Quality-attrition correlation'],
+      kpis: ['At-risk agent audit frequency: daily', 'Coaching same-day turnaround: 100%', 'Quality-attrition correlation report: weekly']
+    }
+  },
+  critical: {
+    ops: {
+      actions: ['Escalate to senior ops leadership and client POC within 24 hours — today if possible', 'Freeze all non-essential process changes for 30 days — reduce noise on the floor immediately', 'Personally meet every agent in their first 30 days this week — make it visible leadership cares', 'Declare crisis internally and set up daily 15-minute stand-up with HR, WFM, and training'],
+      huddle: ['Crisis escalation status', 'Senior leadership briefing done?', 'Floor stabilisation actions today', 'Daily headcount delta'],
+      kpis: ['Crisis plan submitted: within 48 hours', 'Zero high-performer losses: this week', 'Daily stand-up completion: 100%']
+    },
+    hr: {
+      actions: ['Emergency retention bonus: $300 for staying 30 more days — no approval lag, authorise now', 'Exit interview within 24 hours of every departure — not weekly batch', 'Review every TL with an attrition rate 2x the floor average — coaching or replacement decision this week', 'Activate buddy program for ALL agents under 6 months — not just new joiners'],
+      huddle: ['Emergency bonus deployed?', 'TL replacement decisions', 'Buddy coverage for all at-risk agents', 'Exit reasons from this week'],
+      kpis: ['Emergency bonus issued: same day as decision', 'TL high-attrition review: completed this week', 'Buddy coverage: 100% agents under 6 months']
+    },
+    wfm: {
+      actions: ['Build worst-case headcount scenario: what if attrition continues at this rate for 60 more days?', 'Present the financial impact number to leadership today — make the business case for emergency spend', 'Shift-swap live within 72 hours — escalate blockers to ops immediately', 'Freeze all new schedule changes for 30 days — stability on the floor is the priority'],
+      huddle: ['Worst-case headcount model', 'Financial impact number ready?', 'Shift-swap live timeline', 'Schedule freeze confirmed?'],
+      kpis: ['Worst-case model: presented today', 'Shift-swap live: 72-hour SLA', 'Schedule freeze: confirmed by end of day']
+    },
+    qa: {
+      actions: ['Suspend all non-critical audits and redirect 100% of capacity to agents under 90 days', 'Daily quality score shared with ops and HR war-room — no exceptions', 'Identify agents with 3+ consecutive declining quality scores — these are departure signals', 'Frame all coaching as support, not corrective — agents in crisis respond to care, not pressure'],
+      huddle: ['Departure signal agents identified', 'Daily QA war-room contribution', 'Coaching tone alignment', 'CSAT trajectory this week'],
+      kpis: ['Departure signal identification: same day', 'Daily QA report: to war-room by 9AM', 'Coaching framing: 100% supportive tone verified']
+    }
+  }
+};
+
+// ─── ROADMAP DATA ───
+const roadmaps = {
+  healthy: {
+    alertText: 'Attrition is within healthy range. Sustain performance and prevent creep.',
+    duration: '3-month maintenance plan',
+    phaseClass: ['ph1','ph2','ph3'],
+    phases: [
+      { title: 'Benchmark & monitor', week: 'Week 1–2', items: ['Set weekly attrition dashboard with TL-level visibility','Run quarterly pulse survey on engagement','Confirm exit interview process is 100% complete','Document what is working — replicate across all pods'] },
+      { title: 'Strengthen retention levers', week: 'Week 3–6', items: ['Launch or reinforce retention bonus ladder','Introduce skill certification pay bump for top performers','Run squad-based CSAT recognition monthly','Ensure internal career paths are visible to all agents'] },
+      { title: 'Scale best practices', week: 'Week 7–12', items: ['Identify top-performing TLs and share their practices across pods','Compress ramp time below 15 days if not already done','QBR: share attrition health metrics with client POC','Set early-warning threshold at 2% weekly to trigger action'] }
+    ]
+  },
+  moderate: {
+    alertText: 'Attrition is above benchmark. Immediate action needed in the first 90-day window.',
+    duration: '4-month stabilisation plan',
+    phaseClass: ['ph1','ph2','ph3','ph4'],
+    phases: [
+      { title: 'Root cause diagnosis', week: 'Week 1–2', items: ['Audit last 60 days of exit interviews — find top 3 reasons','Cohort analysis: 0–30 / 31–90 day buckets','Map attrition by shift and TL','Calculate monthly revenue leakage using the dashboard'] },
+      { title: 'Quick wins in 30 days', week: 'Week 3–5', items: ['Launch 30-day buddy program for all new joiners immediately','Enable shift-swap flexibility with 4-hour TL approval SLA','Mandate weekly TL 1:1s for agents under 90 days','Brief HR on retention bonus ladder for fast approval'] },
+      { title: 'Structural fixes', week: 'Week 6–12', items: ['Deploy retention bonus ladder and performance-linked pay','Launch SME certification track with $50–$100 monthly bump','Pilot squad CSAT competition in 2 high-attrition pods','Revamp onboarding to compress ramp from 30d to 21d'] },
+      { title: 'Measure & sustain', week: 'Week 13–16', items: ['Weekly attrition war-room: ops + HR + training','QBR update with before/after attrition data','Target: ' + (currentAttr*0.6).toFixed(2)+'% – '+(currentAttr*0.4).toFixed(2)+'% weekly by end of month 4','Lock in improvements as standard operating procedure'] }
+    ]
+  },
+  high: {
+    alertText: 'HIGH RISK — Revenue and SLA impact imminent. Activate emergency retention protocol now.',
+    duration: '5-month emergency + recovery plan',
+    phaseClass: ['ph1','ph2','ph3','ph4','ph5'],
+    phases: [
+      { title: 'Emergency triage — Week 1', week: 'Immediate (Days 1–3)', items: ['Call emergency ops + HR war-room within 48 hours','Identify top 20% agents at risk using tenure and engagement signals','Freeze all non-essential process changes to reduce noise','Flag revenue and SLA impact to client POC immediately'] },
+      { title: 'Rapid retention actions', week: 'Week 2–3', items: ['Deploy 30-day buddy for ALL agents under 6 months','Launch spot retention bonus — $200 for staying 60 more days','TL 1:1 mandatory daily for agents flagged as flight risk','Exit interview with every departure — same week'] },
+      { title: 'Financial & career levers', week: 'Week 4–8', items: ['Roll out full retention bonus ladder with fast HR sign-off','Announce internal promotion track with visible milestones','Performance-linked pay rollout — CSAT + AHT composite','Shift-swap self-service live within 1 week of approval'] },
+      { title: 'Structural rebuild', week: 'Week 9–16', items: ['Squad-based CSAT competitions across all pods','Compress ramp time — target 14 days','Replace bottom-quartile TLs or provide intensive coaching','Attrition dashboard live on floor screens — visible daily'] },
+      { title: 'Stabilise & report', week: 'Week 17–20', items: ['Target weekly attrition: '+(currentAttr*0.6).toFixed(2)+'% – '+(currentAttr*0.4).toFixed(2)+'%','Monthly savings vs baseline report to leadership','Client QBR with full attrition recovery narrative','SLA clause review and contract amendment if needed'] }
+    ]
+  },
+  critical: {
+    alertText: 'CRITICAL — Operation is at severe risk. Escalate to senior leadership immediately.',
+    duration: '6-month crisis + transformation plan',
+    phaseClass: ['ph1','ph2','ph3','ph4','ph5','ph6'],
+    phases: [
+      { title: 'Crisis escalation — Day 1–3', week: 'Immediate', items: ['Escalate to senior ops and HR leadership within 24 hours','Declare attrition crisis to client — do not hide the numbers','Freeze all new hiring until root cause identified','Personally meet every agent in their first 30 days today'] },
+      { title: 'Emergency stabilisation', week: 'Week 1–2', items: ['Emergency bonus: $300 for staying 30 more days — no approval lag','All TLs on daily 15-min floor walks — no exceptions','Exit interview with 100% of departing agents same day','Suspend schedule, seating, and process changes for 30 days'] },
+      { title: 'Root cause and rapid fixes', week: 'Week 3–5', items: ['Full cohort analysis — find the attrition spike trigger','Replace or mentor TLs with rates 2x the floor average','Enable shift-swap within 72 hours of decision','30-day buddy program: mandatory for all agents'] },
+      { title: 'Financial and structural overhaul', week: 'Week 6–12', items: ['Full retention bonus ladder deployment','Performance pay rollout — CSAT + FCR + AHT composite','Launch fast-track internal promotion track','Squad competitions live — top squad earns $75/head'] },
+      { title: 'Rebuild and transform', week: 'Week 13–20', items: ['Complete onboarding overhaul: ramp target under 14 days','Attrition live dashboard on floor — updated daily','Weekly ops reviews open to agents — share data, share wins','Introduce Employee Net Promoter Score (eNPS) monthly'] },
+      { title: 'Sustained recovery', week: 'Week 21–24', items: ['Target: '+(currentAttr*0.6).toFixed(2)+'% – '+(currentAttr*0.4).toFixed(2)+'% weekly attrition','QBR with full cost-savings narrative to client','Lock revised attrition SLA clause in contract renewal','Publish internal case study — what changed, what worked'] }
+    ]
+  }
+};
+
+// ─── TAB SYSTEM — sliding track + bouncy pill ───
+let activeTab = 0;
+
+function switchTab(idx) {
+  activeTab = idx;
+  const track = document.getElementById('tabTrack');
+  const buttons = document.querySelectorAll('.tab-btn');
+  const pill = document.getElementById('tabPill');
+
+  // Slide the track
+  track.style.transform = `translateX(-${idx * (100/3)}%)`;
+
+  // Update button states
+  buttons.forEach((b, i) => b.classList.toggle('active', i === idx));
+
+  // Animate the pill to the active button
+  const activeBtn = buttons[idx];
+  const rowRect = document.getElementById('mainTabs').getBoundingClientRect();
+  const btnRect = activeBtn.getBoundingClientRect();
+  pill.style.left = (btnRect.left - rowRect.left + 5) + 'px';
+  pill.style.width = (btnRect.width - 10) + 'px';
+
+  // Resize chart if returning to revenue tab
+  if (idx === 0) setTimeout(() => { if (chartInstance) chartInstance.resize(); }, 500);
+
+  // Sync nav link highlight
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  const navMap = { 0: '#calculator', 1: '#incentives', 2: '#roadmap' };
+  const navLink = document.querySelector(`.nav-link[href="${navMap[idx]}"]`);
+  if (navLink) navLink.classList.add('active');
+}
+
+function initPill() {
+  const pill = document.getElementById('tabPill');
+  const btn = document.getElementById('tbtn-0');
+  const row = document.getElementById('mainTabs');
+  if (!pill || !btn || !row) return;
+  const rowRect = row.getBoundingClientRect();
+  const btnRect = btn.getBoundingClientRect();
+  // No transition on init
+  pill.style.transition = 'none';
+  pill.style.left = (btnRect.left - rowRect.left + 5) + 'px';
+  pill.style.width = (btnRect.width - 10) + 'px';
+  requestAnimationFrame(() => {
+    pill.style.transition = 'left 0.42s cubic-bezier(0.34, 1.56, 0.64, 1), width 0.3s ease';
+  });
+}
+
+// ─── SET ATTRITION ───
+function setAttr(v) {
+  currentAttr = parseFloat(v);
+  document.getElementById('attrInput').value = currentAttr.toFixed(2);
+  document.getElementById('attrSelect').value = currentAttr.toFixed(2);
+  document.querySelectorAll('.qbtn').forEach(b => {
+    b.classList.toggle('active', parseFloat(b.textContent) === currentAttr);
+  });
+  updateAll();
+}
+
+function syncFromInput() {
+  let v = parseFloat(document.getElementById('attrInput').value);
+  if (isNaN(v)) return;
+  v = Math.min(99.99, Math.max(0.01, v));
+  currentAttr = v;
+  document.getElementById('attrSelect').value = v.toFixed(2);
+  document.querySelectorAll('.qbtn').forEach(b => {
+    b.classList.toggle('active', parseFloat(b.textContent) === v);
+  });
+  updateAll();
+}
+
+function syncFromSelect() {
+  const v = parseFloat(document.getElementById('attrSelect').value);
+  if (!isNaN(v)) setAttr(v);
+}
+
+// ─── UPDATE ALL ───
+function updateAll() {
+  const w = currentAttr / 100;
+  const monthly = (1 - Math.pow(1 - w, 4)) * 100;
+  const annual = Math.min((1 - Math.pow(1 - w, 52)) * 100, 100);
+
+  document.getElementById('d-monthly').textContent = '~' + monthly.toFixed(1) + '%';
+  document.getElementById('d-annual').textContent = '~' + annual.toFixed(0) + '%';
+  document.getElementById('sb-weekly').textContent = currentAttr.toFixed(2) + '%';
+  document.getElementById('sb-monthly').textContent = '~' + monthly.toFixed(1) + '%';
+  document.getElementById('sb-annual').textContent = '~' + annual.toFixed(0) + '%';
+
+  const risk = getRisk(currentAttr);
+  const banner = document.getElementById('riskBanner');
+  banner.className = 'risk-banner ' + risk.cls;
+  document.getElementById('riskDot').className = 'risk-dot ' + risk.cls;
+  document.getElementById('riskText').textContent = risk.text;
+  document.getElementById('riskChip').className = 'risk-chip ' + risk.cls;
+  document.getElementById('riskChip').textContent = risk.label;
+  document.getElementById('sb-risk-chip').textContent = risk.label;
+  document.getElementById('sb-risk-chip').className = 'status-badge ' + (risk.cls === 'healthy' ? 'badge-ok' : risk.cls === 'moderate' ? 'badge-warn' : 'badge-danger');
+
+  // Update derived red/orange colours
+  const dangerCls = risk.cls === 'healthy' ? 'green' : risk.cls === 'moderate' ? 'orange' : 'red';
+  document.getElementById('d-monthly').className = 'derived-val ' + dangerCls;
+  document.getElementById('d-annual').className = 'derived-val ' + dangerCls;
+
+  renderNBA(risk.cls);
+  renderRoadmap(risk);
+  calc();
+}
+
+// ─── RENDER NBA ───
+function renderNBA(riskCls) {
+  const d = nbaData[riskCls];
+  const roles = ['ops','hr','wfm','qa'];
+  roles.forEach(role => {
+    const rd = d[role];
+    document.getElementById(role+'-actions').innerHTML = rd.actions.map(a => `<li>${a}</li>`).join('');
+    document.getElementById(role+'-huddle').innerHTML = rd.huddle.map(h => `<span class="huddle-chip">${h}</span>`).join('');
+    document.getElementById(role+'-kpis').innerHTML = rd.kpis.map(k => `<li>${k}</li>`).join('');
+  });
+}
+
+// ─── RENDER ROADMAP ───
+function renderRoadmap(risk) {
+  const rm = roadmaps[risk.cls];
+  const t40 = (currentAttr * 0.6).toFixed(2);
+  const t60 = (currentAttr * 0.4).toFixed(2);
+  const goalKpi = `Target: ${t60}%–${t40}% weekly attrition`;
+  document.getElementById('ops-goal-kpi').textContent = goalKpi;
+  document.getElementById('goal-target').textContent = '40–60%';
+
+  let html = `
+    <div class="apple-card">
+      <div class="risk-banner ${risk.cls}" style="margin-bottom:16px;">
+        <div class="risk-dot ${risk.cls}"></div>
+        <span>${rm.alertText}</span>
+        <span class="risk-chip ${risk.cls}">${risk.label}</span>
+      </div>
+      <div style="font-size:13px;color:#6e6e73;margin-bottom:20px;">
+        <strong style="color:#1d1d1f;">${rm.duration}</strong> &nbsp;·&nbsp; 
+        Current: <strong style="color:#ff3b30;">${currentAttr.toFixed(2)}%</strong> weekly &nbsp;·&nbsp; 
+        Target: <strong style="color:#30d158;">${t60}%–${t40}%</strong>
+      </div>`;
+
+  rm.phases.forEach((ph, i) => {
+    const cls = rm.phaseClass[i] || 'ph1';
+    html += `
+      <div class="phase-row">
+        <div class="phase-num-circle ${cls}">${i+1}</div>
+        <div class="phase-body">
+          <div class="phase-title">${ph.title}</div>
+          <div class="phase-timeline">${ph.week}</div>
+          <div class="phase-items">${ph.items.map(it => '• ' + it).join('<br>')}</div>
+        </div>
+      </div>`;
+    if (i < rm.phases.length - 1) html += `<div class="phase-connector"></div>`;
+  });
+
+  html += `
+      <div style="margin-top:20px;padding-top:16px;border-top:0.5px solid #f2f2f2;">
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:#6e6e73;margin-bottom:10px;">Success Metrics</div>
+        <div class="kpi-row"><span class="kpi-name">Weekly attrition target</span><span class="kpi-badge kpi-green">${t60}%–${t40}%</span></div>
+        <div class="kpi-row"><span class="kpi-name">Time to first measurable impact</span><span class="kpi-badge kpi-amber">${risk.cls === 'critical' ? '2–3 weeks' : risk.cls === 'high' ? '3–4 weeks' : risk.cls === 'moderate' ? '4–6 weeks' : '6–8 weeks'}</span></div>
+        <div class="kpi-row"><span class="kpi-name">Full stabilisation</span><span class="kpi-badge kpi-amber">${rm.duration}</span></div>
+        <div class="kpi-row"><span class="kpi-name">Est. monthly replacement cost saved</span><span class="kpi-badge kpi-green" id="rm-proj-save">calculating...</span></div>
+      </div>
+    </div>`;
+
+  document.getElementById('roadmap-content').innerHTML = html;
+  updateRmSave();
+}
+
+function updateRmSave() {
+  const el = document.getElementById('rm-proj-save');
+  if (!el) return;
+  const agents = parseInt(document.getElementById('agents').value) || 200;
+  const ctc = parseInt(document.getElementById('ctc').value) || 3000;
+  const hcost = parseFloat(document.getElementById('hcost').value) || 2.5;
+  const weeklyRate = currentAttr / 100;
+  const monthlyRate = 1 - Math.pow(1 - weeklyRate, 4);
+  const lostPerYear = Math.round(agents * monthlyRate) * 12;
+  const avg = ctc * hcost * lostPerYear * 0.5 / 12;
+  el.textContent = fmtUSD(avg) + '/mo avg';
+}
+
+// ─── FORMAT ───
+function fmtUSD(n) {
+  if (n >= 1000000) return '$' + (n/1000000).toFixed(1) + 'M';
+  if (n >= 1000) return '$' + Math.round(n/1000) + 'K';
+  return '$' + Math.round(n);
+}
+
+// ─── CALC ───
+function calc() {
+  const agents = parseInt(document.getElementById('agents').value);
+  const ctc = parseInt(document.getElementById('ctc').value);
+  const hcost = parseFloat(document.getElementById('hcost').value);
+  const rev = parseInt(document.getElementById('rev').value);
+
+  document.getElementById('agents-out').textContent = agents;
+  document.getElementById('ctc-out').textContent = '$' + ctc.toLocaleString();
+  document.getElementById('hcost-out').textContent = hcost.toFixed(1) + 'x';
+  document.getElementById('rev-out').textContent = '$' + rev.toLocaleString();
+
+  const weeklyRate = currentAttr / 100;
+  const monthlyRate = 1 - Math.pow(1 - weeklyRate, 4);
+  const lostPerMonth = Math.round(agents * monthlyRate);
+  const lostPerYear = lostPerMonth * 12;
+
+  const replCostPerAgent = ctc * hcost;
+  const totalReplCostYear = replCostPerAgent * lostPerYear;
+  const rampDays = 12;
+  const revLostPerAgent = (rev / 22) * rampDays;
+  const totalRevLostYear = revLostPerAgent * lostPerYear;
+
+  document.getElementById('lost-mo').textContent = lostPerMonth.toLocaleString();
+  document.getElementById('repl-cost').textContent = fmtUSD(totalReplCostYear);
+  document.getElementById('lost-days').textContent = (lostPerYear * rampDays).toLocaleString();
+  document.getElementById('rev-risk').textContent = fmtUSD(totalRevLostYear);
+  document.getElementById('sb-agents').textContent = lostPerMonth;
+  document.getElementById('sb-floor').textContent = 'of ' + agents + ' floor';
+  document.getElementById('sb-rev').textContent = fmtUSD(totalRevLostYear);
+  document.getElementById('sb-repl').textContent = fmtUSD(totalReplCostYear);
+
+  document.getElementById('save40').textContent = fmtUSD(totalReplCostYear * 0.4);
+  document.getElementById('save60').textContent = fmtUSD(totalReplCostYear * 0.6);
+  document.getElementById('save40-rev').textContent = '+ ' + fmtUSD(totalRevLostYear * 0.4) + ' revenue recovered';
+  document.getElementById('save60-rev').textContent = '+ ' + fmtUSD(totalRevLostYear * 0.6) + ' revenue recovered';
+
+  updateRmSave();
+  updateChart(lostPerMonth, replCostPerAgent, revLostPerAgent, 6);
+}
+
+function updateChart(lostPerMonth, replCost, revLostPerAgent, months) {
+  const labels = [], rD = [], vD = [];
+  for (let i = 1; i <= months; i++) {
+    labels.push('M' + i);
+    rD.push(Math.round(lostPerMonth * replCost / 1000));
+    vD.push(Math.round(lostPerMonth * revLostPerAgent / 1000));
+  }
+  const ctx = document.getElementById('costChart').getContext('2d');
+  if (chartInstance) chartInstance.destroy();
+  chartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Replacement ($K)', data: rD, backgroundColor: '#ff3b30', borderWidth: 0, borderRadius: 6 },
+        { label: 'Lost Revenue ($K)', data: vD, backgroundColor: '#0071e3', borderWidth: 0, borderRadius: 6 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => ' $' + c.raw + 'K' }, backgroundColor: 'rgba(0,0,0,0.8)', cornerRadius: 8, padding: 10 }
+      },
+      scales: {
+        x: { stacked: true, grid: { display: false }, ticks: { font: { size: 12, family: '-apple-system, sans-serif' }, color: '#a1a1a6' } },
+        y: { stacked: true, grid: { color: 'rgba(0,0,0,0.04)', drawBorder: false }, ticks: { font: { size: 11, family: '-apple-system, sans-serif' }, color: '#a1a1a6', callback: v => '$' + v + 'K' } }
+      }
+    }
+  });
+}
+
+// ─── FAQ TOGGLE ───
+function toggleFaq(btn) {
+  const item = btn.closest('.faq-item');
+  const wasOpen = item.classList.contains('open');
+  // Close all
+  document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+  // Open clicked if it was closed
+  if (!wasOpen) item.classList.add('open');
+}
+
+// ─── SCROLL REVEAL (only for sections outside tabs) ───
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.06 });
+document.querySelectorAll('.scroll-reveal').forEach(el => {
+  // Only observe elements that are NOT inside the tab track
+  if (!el.closest('.tab-track')) observer.observe(el);
+  else el.classList.add('visible');
+});
+
+// ─── INIT ───
+window.addEventListener('load', () => {
+  initPill();
+  updateAll();
+});
+// Fallback if load already fired
+if (document.readyState === 'complete') { initPill(); updateAll(); }
+</script>
+</body>
+</html>
